@@ -1,7 +1,7 @@
 # Display-free core: SSH config parsing, writing and loading, SSH agent and
 # key file handling, the askpass relay, the session helper logic, the app's
-# listener for failed sessions and the single instance handover. Tests link
-# against this.
+# listener for failed sessions, the single instance handover and pinging hosts
+# with private addresses. Tests link against this.
 add_library(konsolesshmanager_core STATIC
     logging.cpp
     singleinstance.cpp
@@ -19,6 +19,9 @@ add_library(konsolesshmanager_core STATIC
     sshagent/askpass.cpp
     session/sshsession.cpp
     session/sessionfailurelistener.cpp
+    network/icmpecho.cpp
+    network/pingtarget.cpp
+    network/pingmonitor.cpp
 )
 target_include_directories(konsolesshmanager_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(konsolesshmanager_core PUBLIC Qt${QT_MAJOR_VERSION}::Core Qt${QT_MAJOR_VERSION}::Network KF${KF_MAJOR_VERSION}::I18n)
@@ -33,6 +36,7 @@ add_library(konsolesshmanager_ui STATIC
     ui/mainwindow.cpp
     ui/hosts/hostsidebar.cpp
     ui/hosts/hosttreemodel.cpp
+    ui/hosts/hostitemdelegate.cpp
     ui/hosts/hostoperations.cpp
     ui/hosts/hosteditdialog.cpp
     ui/hosts/effectivesettingsdialog.cpp

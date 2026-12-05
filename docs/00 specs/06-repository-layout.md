@@ -11,6 +11,7 @@ src/
   sshconfig/           Config parsing, storage, and writing
   sshagent/            SSH agent and key file handling
   session/             SSH helper and the app's listener for failed sessions
+  network/             Pinging hosts with private addresses
   ui/                  Main window
     hosts/             Host sidebar, tree model, actions, and dialogs
     agent/             SSH agent panel

@@ -7,6 +7,7 @@ What the app offers its users. Keep this list current: update it whenever a user
 - Lists every host from the user's SSH configuration, including hosts from included files.
 - Groups the app's own hosts by user-defined group; hosts from other files are grouped by their file and marked read-only.
 - Shows each host's color, and its details (host name, user, port, note, and where it is defined) in a tooltip.
+- Pings hosts whose address is a private IP address while the window is on screen, and shows a green or red bullet on the host's icon for whether they answer. It can be turned on or off from the Settings menu.
 - Shows wildcard patterns and `Match` blocks for reference; they can't be opened as sessions.
 - Filters hosts by alias, host name, user, note, or group.
 - Remembers which groups are collapsed.
@@ -79,3 +80,4 @@ What the app offers its users. Keep this list current: update it whenever a user
 - [UI specifications](15-ui-specifications.md)
 - [Installation](16-installation.md)
 - [SSH agent panel](19-ssh-agent-panel.md)
+- [Host reachability](20-host-reachability.md)

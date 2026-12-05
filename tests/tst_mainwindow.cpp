@@ -34,7 +34,7 @@ class TestMainWindow : public QObject
 
 private Q_SLOTS:
     void minimizesUntilPlasmaEndsSession();
-    void settingsMenuHoldsTabAndInstanceOptions();
+    void settingsMenuHoldsTabInstanceAndPingOptions();
 };
 
 void TestMainWindow::minimizesUntilPlasmaEndsSession()
@@ -74,7 +74,7 @@ void TestMainWindow::minimizesUntilPlasmaEndsSession()
     QVERIFY(!window.isVisible());
 }
 
-void TestMainWindow::settingsMenuHoldsTabAndInstanceOptions()
+void TestMainWindow::settingsMenuHoldsTabInstanceAndPingOptions()
 {
     const QTemporaryDir home(QDir::temp().filePath(QStringLiteral("XXXXXX")));
     QVERIFY(home.isValid());
@@ -102,7 +102,11 @@ void TestMainWindow::settingsMenuHoldsTabAndInstanceOptions()
             singleInstance = action;
         }
     }
-    QCOMPARE(texts, QStringList({QStringLiteral("Close Button on &Active Tab Only"), QStringLiteral("&Single Instance Mode")}));
+    QCOMPARE(texts,
+             QStringList({QStringLiteral("Close Button on &Active Tab Only"),
+                          QStringLiteral("&Single Instance Mode"),
+                          QStringLiteral("&Ping Hosts with Private IP Addresses")}));
+    QVERIFY(settingsMenu->actions().last()->isChecked()); // Pinging is on until the user turns it off.
 
     QVERIFY(singleInstance->isChecked());
     singleInstance->setChecked(false);

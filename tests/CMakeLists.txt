@@ -7,6 +7,7 @@ ecm_add_tests(
     tst_sshagent.cpp
     tst_sshagentclient.cpp
     tst_singleinstance.cpp
+    tst_ping.cpp
     LINK_LIBRARIES konsolesshmanager_core Qt${QT_MAJOR_VERSION}::Test
 )
 

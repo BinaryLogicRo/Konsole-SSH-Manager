@@ -1,4 +1,6 @@
 #include "hosttreemodel.h"
+#include "network/pingmonitor.h"
+#include "network/pingtarget.h"
 
 #include <QColor>
 #include <QFont>
@@ -11,6 +13,7 @@
 #include <KLocalizedString>
 
 #include <algorithm>
+#include <utility>
 
 namespace
 {
@@ -80,7 +83,50 @@ void HostTreeModel::setHosts(const QList<SshHost> &hosts, const QString &homeDir
         m_groups.append(group);
     }
     m_groups += fileGroups;
+    for (Group &group : m_groups) {
+        for (const SshHost &host : std::as_const(group.hosts)) {
+            group.pingAddresses.append(PingTarget::addressFor(host));
+        }
+    }
     endResetModel();
+}
+
+void HostTreeModel::setPingMonitor(PingMonitor *monitor)
+{
+    if (m_pingMonitor) {
+        disconnect(m_pingMonitor, nullptr, this, nullptr);
+    }
+    m_pingMonitor = monitor;
+    if (m_pingMonitor) {
+        connect(m_pingMonitor, &PingMonitor::statusChanged, this, &HostTreeModel::onPingStatusChanged);
+    }
+}
+
+QList<QHostAddress> HostTreeModel::pingAddresses() const
+{
+    QList<QHostAddress> addresses;
+    for (const Group &group : m_groups) {
+        for (const QHostAddress &address : group.pingAddresses) {
+            if (!address.isNull() && !addresses.contains(address)) {
+                addresses.append(address);
+            }
+        }
+    }
+    return addresses;
+}
+
+void HostTreeModel::onPingStatusChanged(const QHostAddress &address)
+{
+    static const QList<int> roles = {PingStatusRole, Qt::ToolTipRole};
+    for (qsizetype g = 0; g < m_groups.size(); ++g) {
+        const QList<QHostAddress> &addresses = m_groups.at(g).pingAddresses;
+        for (qsizetype h = 0; h < addresses.size(); ++h) {
+            if (addresses.at(h) == address) {
+                const QModelIndex changed = createIndex(int(h), 0, quintptr(g + 1));
+                Q_EMIT dataChanged(changed, changed, roles);
+            }
+        }
+    }
 }
 
 const SshHost *HostTreeModel::hostForIndex(const QModelIndex &index) const
@@ -169,7 +215,11 @@ QVariant HostTreeModel::data(const QModelIndex &index, int role) const
         return index.row() < m_groups.size() ? groupData(m_groups.at(index.row()), role) : QVariant();
     }
     const SshHost *host = hostForIndex(index);
-    return host ? hostData(*host, role) : QVariant();
+    if (!host) {
+        return {};
+    }
+    // hostForIndex() checked both rows.
+    return hostData(*host, m_groups.at(qsizetype(index.internalId() - 1)).pingAddresses.at(index.row()), role);
 }
 
 QVariant HostTreeModel::groupData(const Group &group, int role) const
@@ -190,8 +240,9 @@ QVariant HostTreeModel::groupData(const Group &group, int role) const
     }
 }
 
-QVariant HostTreeModel::hostData(const SshHost &host, int role) const
+QVariant HostTreeModel::hostData(const SshHost &host, const QHostAddress &pingAddress, int role) const
 {
+    const auto pingStatus = m_pingMonitor && !pingAddress.isNull() ? m_pingMonitor->status(pingAddress) : PingMonitor::Status::Unknown;
     switch (role) {
     case Qt::DisplayRole:
         return host.displayName();
@@ -235,11 +286,18 @@ QVariant HostTreeModel::hostData(const SshHost &host, int role) const
         if (!host.isConnectable()) {
             lines << i18n("Pattern or Match block: applies to other hosts, can't be opened directly.");
         }
+        if (pingStatus == PingMonitor::Status::Reachable) {
+            lines << i18nc("%1 round trip time in milliseconds", "Answers ping (%1 ms)", m_pingMonitor->roundTripMs(pingAddress));
+        } else if (pingStatus == PingMonitor::Status::Unreachable) {
+            lines << i18n("No answer to ping");
+        }
         lines << i18nc("%1 file path, %2 line number", "Defined in %1, line %2", prettyPath(host.sourceFile, m_homeDir), host.lineNumber);
         return lines.join(QLatin1Char('\n'));
     }
     case SearchTextRole:
         return QStringList{host.displayName(), host.optionValue(u"HostName"), host.optionValue(u"User"), host.note(), host.group()}.join(QLatin1Char(' '));
+    case PingStatusRole:
+        return int(pingStatus);
     default:
         return {};
     }

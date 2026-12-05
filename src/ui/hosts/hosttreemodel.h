@@ -4,8 +4,11 @@
 
 #include <QAbstractItemModel>
 #include <QHash>
+#include <QHostAddress>
 #include <QIcon>
 #include <QList>
+
+class PingMonitor;
 
 // Two-level tree for the sidebar: groups → hosts.
 //
@@ -19,11 +22,18 @@ public:
     enum Roles {
         SearchTextRole = Qt::UserRole + 1,
         GroupKeyRole,
+        // PingMonitor::Status as an int, for hosts with a private address that is pinged.
+        PingStatusRole,
     };
 
     explicit HostTreeModel(QObject *parent = nullptr);
 
     void setHosts(const QList<SshHost> &hosts, const QString &homeDir);
+
+    // The monitor whose results the host rows show. It must outlive the model.
+    void setPingMonitor(PingMonitor *monitor);
+    // The distinct addresses of the hosts to ping (see PingTarget::addressFor).
+    QList<QHostAddress> pingAddresses() const;
 
     // nullptr for group rows or invalid indexes.
     const SshHost *hostForIndex(const QModelIndex &index) const;
@@ -45,11 +55,14 @@ private:
         QString title;
         bool managed = false;
         QList<SshHost> hosts;
+        QList<QHostAddress> pingAddresses; // one per host, null when not pinged
     };
 
     QVariant groupData(const Group &group, int role) const;
-    QVariant hostData(const SshHost &host, int role) const;
+    QVariant hostData(const SshHost &host, const QHostAddress &pingAddress, int role) const;
+    void onPingStatusChanged(const QHostAddress &address);
 
     QList<Group> m_groups;
     QString m_homeDir;
+    PingMonitor *m_pingMonitor = nullptr;
 };

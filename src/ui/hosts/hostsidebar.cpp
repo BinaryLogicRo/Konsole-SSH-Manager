@@ -1,5 +1,7 @@
 #include "hostsidebar.h"
+#include "hostitemdelegate.h"
 #include "hosttreemodel.h"
+#include "network/pingmonitor.h"
 
 #include <QKeyEvent>
 #include <QLineEdit>
@@ -15,7 +17,9 @@ HostSidebar::HostSidebar(QWidget *parent)
     , m_view(new QTreeView(this))
     , m_model(new HostTreeModel(this))
     , m_proxy(new QSortFilterProxyModel(this))
+    , m_pingMonitor(new PingMonitor(m_model))
 {
+    m_model->setPingMonitor(m_pingMonitor);
     m_filter->setPlaceholderText(i18nc("@info:placeholder", "Filter hosts…"));
     m_filter->setClearButtonEnabled(true);
 
@@ -25,6 +29,7 @@ HostSidebar::HostSidebar(QWidget *parent)
     m_proxy->setRecursiveFilteringEnabled(true);
 
     m_view->setModel(m_proxy);
+    m_view->setItemDelegate(new HostItemDelegate(m_view));
     m_view->setHeaderHidden(true);
     m_view->setUniformRowHeights(true);
     m_view->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -67,6 +72,7 @@ void HostSidebar::setHosts(const QList<SshHost> &hosts, const QString &homeDir)
     const QSet<QString> collapsed = m_collapsedGroups;
     m_model->setHosts(hosts, homeDir);
     m_collapsedGroups = collapsed;
+    m_pingMonitor->setAddresses(m_model->pingAddresses());
 
     for (int row = 0; row < m_proxy->rowCount(); ++row) {
         const QModelIndex index = m_proxy->index(row, 0);
@@ -81,6 +87,26 @@ void HostSidebar::setHosts(const QList<SshHost> &hosts, const QString &homeDir)
         }
     }
     Q_EMIT currentHostChanged();
+}
+
+void HostSidebar::setPingEnabled(bool enabled)
+{
+    m_pingEnabled = enabled;
+    updatePingActivity();
+    if (!enabled) {
+        m_pingMonitor->reset();
+    }
+}
+
+void HostSidebar::setPingAllowed(bool allowed)
+{
+    m_pingAllowed = allowed;
+    updatePingActivity();
+}
+
+void HostSidebar::updatePingActivity()
+{
+    m_pingMonitor->setActive(m_pingEnabled && m_pingAllowed);
 }
 
 std::optional<SshHost> HostSidebar::currentHost() const

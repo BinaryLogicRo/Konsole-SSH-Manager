@@ -51,6 +51,7 @@ QSettings appSettings()
 }
 
 const QString SingleInstanceKey = QStringLiteral("general/singleInstance");
+const QString PingKey = QStringLiteral("hosts/pingPrivateAddresses");
 
 bool plasmaSessionIsEnding()
 {
@@ -217,6 +218,32 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
     return QMainWindow::eventFilter(watched, event);
 }
 
+void MainWindow::showEvent(QShowEvent *event)
+{
+    QMainWindow::showEvent(event);
+    updatePingAllowed();
+}
+
+void MainWindow::hideEvent(QHideEvent *event)
+{
+    QMainWindow::hideEvent(event);
+    updatePingAllowed();
+}
+
+void MainWindow::changeEvent(QEvent *event)
+{
+    QMainWindow::changeEvent(event);
+    if (event->type() == QEvent::WindowStateChange) {
+        updatePingAllowed();
+    }
+}
+
+// Hosts are pinged while the window is on screen, focused or not, and never while it is hidden or minimized.
+void MainWindow::updatePingAllowed()
+{
+    m_sidebar->setPingAllowed(isVisible() && !isMinimized());
+}
+
 void MainWindow::setupActions()
 {
     const auto make = [this](const QString &icon, const QString &text, void (HostOperations::*slot)()) {
@@ -265,6 +292,10 @@ void MainWindow::setupActions()
     m_singleInstanceAction = new QAction(i18nc("@action", "&Single Instance Mode"), this);
     m_singleInstanceAction->setCheckable(true);
     connect(m_singleInstanceAction, &QAction::toggled, this, &MainWindow::setSingleInstance);
+
+    m_pingAction = new QAction(i18nc("@action", "&Ping Hosts with Private IP Addresses"), this);
+    m_pingAction->setCheckable(true);
+    connect(m_pingAction, &QAction::toggled, m_sidebar, &HostSidebar::setPingEnabled);
 
     m_darkModeAction = new QAction(QIcon::fromTheme(QStringLiteral("weather-clear-night")), i18nc("@action", "&Dark Mode"), this);
     m_darkModeAction->setCheckable(true);
@@ -341,6 +372,7 @@ void MainWindow::setupMenusAndToolBar()
     QMenu *settingsMenu = menuBar()->addMenu(i18nc("@title:menu", "&Settings"));
     settingsMenu->addAction(m_activeTabCloseButtonAction);
     settingsMenu->addAction(m_singleInstanceAction);
+    settingsMenu->addAction(m_pingAction);
 
     QMenu *helpMenu = menuBar()->addMenu(i18nc("@title:menu", "&Help"));
     helpMenu->addAction(m_aboutAction);
@@ -589,6 +621,11 @@ void MainWindow::restoreSettings()
         QSignalBlocker blocker(m_singleInstanceAction);
         m_singleInstanceAction->setChecked(settings.value(SingleInstanceKey, true).toBool());
     }
+    {
+        QSignalBlocker blocker(m_pingAction);
+        m_pingAction->setChecked(settings.value(PingKey, true).toBool());
+    }
+    m_sidebar->setPingEnabled(m_pingAction->isChecked());
     m_agentPanelAction->setChecked(settings.value(QStringLiteral("agentPanel/visible"), true).toBool());
     m_agentPanel->setVisible(m_agentPanelAction->isChecked());
     m_agentPanel->setAddedKeys(settings.value(QStringLiteral("agentPanel/addedKeys")).toStringList());
@@ -612,6 +649,7 @@ void MainWindow::saveSettings() const
     QSettings settings = appSettings();
     settings.setValue(QStringLiteral("sidebar/onRight"), m_sidebarRightAction->isChecked());
     settings.setValue(QStringLiteral("tabs/closeButtonOnActiveTabOnly"), m_activeTabCloseButtonAction->isChecked());
+    settings.setValue(PingKey, m_pingAction->isChecked());
     settings.setValue(QStringLiteral("agentPanel/visible"), m_agentPanelAction->isChecked());
     settings.setValue(QStringLiteral("agentPanel/addedKeys"), m_agentPanel->addedKeys());
     settings.setValue(QStringLiteral("window/geometry"), saveGeometry());

@@ -34,6 +34,9 @@ public:
 protected:
     void closeEvent(QCloseEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
+    void showEvent(QShowEvent *event) override;
+    void hideEvent(QHideEvent *event) override;
+    void changeEvent(QEvent *event) override;
 
 private:
     void setupActions();
@@ -49,6 +52,7 @@ private:
     void setSidebarOnRight(bool onRight);
     void setDarkMode(bool dark);
     void setSingleInstance(bool enabled);
+    void updatePingAllowed();
     void updateThemeControls();
     void closeTab(int index);
     void removeTerminalTab(int index);
@@ -86,6 +90,7 @@ private:
     QAction *m_agentPanelAction = nullptr;
     QAction *m_activeTabCloseButtonAction = nullptr;
     QAction *m_singleInstanceAction = nullptr;
+    QAction *m_pingAction = nullptr;
     QAction *m_darkModeAction = nullptr;
     QAction *m_nextTabAction = nullptr;
     QAction *m_previousTabAction = nullptr;
