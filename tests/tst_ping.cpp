@@ -116,14 +116,15 @@ private Q_SLOTS:
         QTest::newRow("public host name") << QStringList{QStringLiteral("web")} << QList<SshOption>{hostName(QStringLiteral("8.8.8.8"))} << QString();
         QTest::newRow("DNS host name") << QStringList{QStringLiteral("nas")} << QList<SshOption>{hostName(QStringLiteral("nas.lan"))} << QString();
         QTest::newRow("no host name") << QStringList{QStringLiteral("nas")} << QList<SshOption>{} << QString();
-        QTest::newRow("proxy jump") << QStringList{QStringLiteral("db")} << QList<SshOption>{hostName(lan), {QStringLiteral("ProxyJump"), QStringLiteral("bastion")}}
-                                    << QString();
-        QTest::newRow("proxy jump none") << QStringList{QStringLiteral("db")} << QList<SshOption>{hostName(lan), {QStringLiteral("ProxyJump"), QStringLiteral("none")}}
-                                         << lan;
+        QTest::newRow("proxy jump") << QStringList{QStringLiteral("db")}
+                                    << QList<SshOption>{hostName(lan), {QStringLiteral("ProxyJump"), QStringLiteral("bastion")}} << QString();
+        QTest::newRow("proxy jump none") << QStringList{QStringLiteral("db")}
+                                         << QList<SshOption>{hostName(lan), {QStringLiteral("ProxyJump"), QStringLiteral("none")}} << lan;
         QTest::newRow("proxy command") << QStringList{QStringLiteral("db")}
                                        << QList<SshOption>{hostName(lan), {QStringLiteral("ProxyCommand"), QStringLiteral("nc -x proxy %h %p")}} << QString();
         QTest::newRow("wildcard") << QStringList{QStringLiteral("10.0.0.*")} << QList<SshOption>{} << QString();
-        QTest::newRow("link-local without scope") << QStringList{QStringLiteral("printer")} << QList<SshOption>{hostName(QStringLiteral("fe80::1"))} << QString();
+        QTest::newRow("link-local without scope") << QStringList{QStringLiteral("printer")} << QList<SshOption>{hostName(QStringLiteral("fe80::1"))}
+                                                  << QString();
         QTest::newRow("link-local with scope") << QStringList{QStringLiteral("printer")} << QList<SshOption>{hostName(QStringLiteral("fe80::1%eth0"))}
                                                << QStringLiteral("fe80::1%eth0");
     }

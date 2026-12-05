@@ -124,16 +124,16 @@ private Q_SLOTS:
                                                              option("IdentityFile", "~/.ssh/id_ed25519"),
                                                              option("ProxyJump", "bastion")}
                                          << QStringLiteral("ssh -i ~/.ssh/id_ed25519 -p 2222 -J bastion admin@10.0.0.12");
-        QTest::newRow("other options in file order")
-            << QStringLiteral("web") << QList<SshOption>{option("ServerAliveInterval", "60"), option("LocalForward", "8080 localhost:80 # web ui")}
-            << QStringLiteral("ssh -o ServerAliveInterval=60 -o 'LocalForward=8080 localhost:80' web");
+        QTest::newRow("other options in file order") << QStringLiteral(
+            "web") << QList<SshOption>{option("ServerAliveInterval", "60"), option("LocalForward", "8080 localhost:80 # web ui")}
+                                                     << QStringLiteral("ssh -o ServerAliveInterval=60 -o 'LocalForward=8080 localhost:80' web");
         QTest::newRow("first value wins") << QStringLiteral("web")
                                           << QList<SshOption>{option("port", "2200"), option("Port", "2222"), option("User", "a"), option("User", "b")}
                                           << QStringLiteral("ssh -p 2200 a@web");
         QTest::newRow("default port") << QStringLiteral("web") << QList<SshOption>{option("Port", "22"), option("Port", "2200")} << QStringLiteral("ssh web");
-        QTest::newRow("every identity file")
-            << QStringLiteral("web") << QList<SshOption>{option("IdentityFile", "~/.ssh/a"), option("IdentityFile", "\"~/my keys/b\"")}
-            << QStringLiteral("ssh -i ~/.ssh/a -i '~/my keys/b' web");
+        QTest::newRow("every identity file") << QStringLiteral("web")
+                                             << QList<SshOption>{option("IdentityFile", "~/.ssh/a"), option("IdentityFile", "\"~/my keys/b\"")}
+                                             << QStringLiteral("ssh -i ~/.ssh/a -i '~/my keys/b' web");
         QTest::newRow("proxy jump with proxy command")
             << QStringLiteral("web") << QList<SshOption>{option("ProxyCommand", "nc %h %p"), option("ProxyJump", "bastion")}
             << QStringLiteral("ssh -o 'ProxyCommand=nc %h %p' -o ProxyJump=bastion web");
