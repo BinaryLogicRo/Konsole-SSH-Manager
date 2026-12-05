@@ -21,7 +21,9 @@ public:
     QString serverName() const;
 
 Q_SIGNALS:
-    void sessionFailed(qint64 helperPid);
+    // `status` is the helper's exit status in shell convention (255: ssh
+    // couldn't connect, or lost the connection), or -1 if it sent none.
+    void sessionFailed(qint64 helperPid, int status);
 
 private:
     void onNewConnection();

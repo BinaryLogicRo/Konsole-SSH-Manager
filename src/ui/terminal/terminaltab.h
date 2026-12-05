@@ -1,10 +1,13 @@
 #pragma once
 
+#include "session/hostkeycheck.h"
+
 #include <QPointer>
 #include <QString>
 #include <QWidget>
 
 class QLabel;
+class QPushButton;
 
 namespace KParts
 {
@@ -31,8 +34,11 @@ public:
     // Process id of the session helper, 0 if there is none.
     qint64 sessionProcessId() const;
     void focusTerminal();
-    // Shows the Retry and Close Tab buttons above the terminal.
-    void showFailure();
+    // Shows the Retry and Close Tab buttons above the terminal. `status` is the
+    // session helper's exit status, or -1 if unknown. After 255 (ssh couldn't
+    // connect), the tab checks whether the host key changed, and if it did,
+    // offers to remove the old key and retry.
+    void showFailure(int status);
 
 Q_SIGNALS:
     void sessionFinished(TerminalTab *tab);
@@ -44,9 +50,18 @@ private:
     bool startSession(QString *errorMessage);
     void retry();
     void onPartDestroyed();
+    void onHostKeyChecked(bool changed, const ChangedHostKey &key);
+    void removeOldKeyAndRetry();
+    void onOldKeyRemoved(bool succeeded, const QString &message);
+    void setFailureButtonsEnabled(bool enabled);
 
     QString m_alias;
     QPointer<KParts::ReadOnlyPart> m_part;
     QWidget *m_failureBar = nullptr;
     QLabel *m_failureLabel = nullptr;
+    QPushButton *m_retryButton = nullptr;
+    QPushButton *m_removeKeyButton = nullptr; // shown only when the host key changed
+    QPushButton *m_closeButton = nullptr;
+    HostKeyChecker *m_hostKeyChecker = nullptr;
+    ChangedHostKey m_changedKey;
 };

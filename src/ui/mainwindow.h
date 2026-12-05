@@ -59,7 +59,7 @@ private:
     void onCurrentTabChanged(int index);
     void updateTabCloseButtons();
     void onSessionFinished(TerminalTab *tab);
-    void onSessionFailed(qint64 helperPid);
+    void onSessionFailed(qint64 helperPid, int status);
     void showAbout();
     void restoreSettings();
     void saveSettings() const;

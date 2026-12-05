@@ -10,7 +10,7 @@ src/
   singleinstance.cpp   Handover from a new launch to the running app
   sshconfig/           Config parsing, storage, and writing
   sshagent/            SSH agent and key file handling
-  session/             SSH helper and the app's listener for failed sessions
+  session/             SSH helper, the app's listener for failed sessions, and the changed host key check
   network/             Pinging hosts with private addresses
   ui/                  Main window
     hosts/             Host sidebar, tree model, actions, and dialogs

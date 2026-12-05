@@ -4,6 +4,7 @@
 #include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
+#include <QLocalSocket>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QSignalSpy>
@@ -235,8 +236,8 @@ private Q_SLOTS:
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        QVERIFY(!SshSession::reportFailure(QString()));
-        QVERIFY(!SshSession::reportFailure(dir.filePath(QStringLiteral("nobody.socket"))));
+        QVERIFY(!SshSession::reportFailure(QString(), 255));
+        QVERIFY(!SshSession::reportFailure(dir.filePath(QStringLiteral("nobody.socket")), 255));
     }
 
     void listenerIdentifiesReportingProcess()
@@ -258,9 +259,27 @@ private Q_SLOTS:
         QVERIFY(!(QFileInfo(name).permissions() & others));
 
         QSignalSpy failed(&listener, &SessionFailureListener::sessionFailed);
-        QVERIFY(SshSession::reportFailure(listener.serverName()));
+        QVERIFY(SshSession::reportFailure(listener.serverName(), 255));
         QTRY_COMPARE_WITH_TIMEOUT(failed.count(), 1, 5000);
         QCOMPARE(failed.at(0).at(0).toLongLong(), QCoreApplication::applicationPid());
+        QCOMPARE(failed.at(0).at(1).toInt(), 255);
+    }
+
+    void listenerReportsUnknownStatus()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        SessionFailureListener listener;
+        QVERIFY(listener.listen(dir.path()));
+        QSignalSpy failed(&listener, &SessionFailureListener::sessionFailed);
+
+        // A peer that connects and leaves without sending a status still reports a failure.
+        QLocalSocket socket;
+        socket.connectToServer(listener.serverName());
+        QVERIFY(socket.waitForConnected(1000));
+        socket.disconnectFromServer();
+        QTRY_COMPARE_WITH_TIMEOUT(failed.count(), 1, 5000);
+        QCOMPARE(failed.at(0).at(1).toInt(), -1);
     }
 
     void helperReportsFailureToApp()
@@ -276,6 +295,7 @@ private Q_SLOTS:
         QVERIFY(helper->waitForStarted());
         QTRY_COMPARE_WITH_TIMEOUT(failed.count(), 1, 5000);
         QCOMPARE(failed.at(0).at(0).toLongLong(), helper->processId());
+        QCOMPARE(failed.at(0).at(1).toInt(), 255);
         // Reporting doesn't end the wait for Enter.
         QTRY_VERIFY_WITH_TIMEOUT(helper->peek(4096).contains("Press Enter"), 5000);
         QCOMPARE(helper->state(), QProcess::Running);

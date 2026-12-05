@@ -197,7 +197,7 @@ QString SshSession::failureMessage(const QString &alias, const ChildResult &resu
     return i18n("The session to %1 ended with exit status %2.", alias, result.exitCode);
 }
 
-bool SshSession::reportFailure(const QString &serverName)
+bool SshSession::reportFailure(const QString &serverName, int status)
 {
     if (serverName.isEmpty()) {
         return false;
@@ -207,7 +207,12 @@ bool SshSession::reportFailure(const QString &serverName)
     if (!socket.waitForConnected(1000)) {
         return false;
     }
+    socket.write(QByteArray::number(status) + '\n');
+    socket.waitForBytesWritten(1000);
     socket.disconnectFromServer();
+    if (socket.state() != QLocalSocket::UnconnectedState) {
+        socket.waitForDisconnected(1000);
+    }
     return true;
 }
 
@@ -237,7 +242,7 @@ int SshSession::run(const QString &program, const QString &alias, int inputFd, i
     // "\r\n": a crashed ssh may leave the terminal without newline translation.
     const QString text = QStringLiteral("\r\n%1\r\n%2 ").arg(failureMessage(alias, result), i18n("Press Enter to close this tab."));
     writeAll(outputFd, text.toUtf8());
-    reportFailure(reportServer);
+    reportFailure(reportServer, result.shellStatus());
     waitForEnter(inputFd);
     return result.shellStatus();
 }

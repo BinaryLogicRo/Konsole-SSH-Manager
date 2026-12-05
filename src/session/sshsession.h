@@ -48,10 +48,11 @@ ChildResult runChild(const QStringList &arguments);
 // User-visible explanation for a failed session.
 QString failureMessage(const QString &alias, const ChildResult &result);
 
-// Tells the app listening on `serverName` that this process's session failed.
-// The app recognizes the helper by the connecting process, so nothing is sent.
+// Tells the app listening on `serverName` that this process's session failed
+// with `status` (shell convention). The app recognizes the helper by the
+// connecting process; the status is sent as one line of decimal text.
 // Returns false if `serverName` is empty or nobody is listening.
-bool reportFailure(const QString &serverName);
+bool reportFailure(const QString &serverName, int status);
 
 // Blocks until Enter (or EOF) is read from `fd`. Discards earlier keypresses.
 void waitForEnter(int fd);

@@ -43,6 +43,7 @@ What the app offers its users. Keep this list current: update it whenever a user
 - Closing the active tab switches to the tab used before it.
 - Closes the tab after a normal logout.
 - When a connection fails or drops, keeps the tab open with ssh's error and offers Retry and Close Tab buttons.
+- When a connection fails because the host's key changed, explains the risk, shows the new key's fingerprint, and offers to remove the old key and retry; ssh then asks the user to accept the new key.
 - Asks for confirmation before quitting with sessions still open.
 
 ### SSH agent

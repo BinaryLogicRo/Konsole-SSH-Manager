@@ -579,12 +579,12 @@ void MainWindow::onSessionFinished(TerminalTab *tab)
     tab->deleteLater();
 }
 
-void MainWindow::onSessionFailed(qint64 helperPid)
+void MainWindow::onSessionFailed(qint64 helperPid, int status)
 {
     for (int i = 0; i < m_tabs->count(); ++i) {
         auto *tab = qobject_cast<TerminalTab *>(m_tabs->widget(i));
         if (tab && tab->sessionProcessId() == helperPid) {
-            tab->showFailure();
+            tab->showFailure(status);
             return;
         }
     }

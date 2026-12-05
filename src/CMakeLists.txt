@@ -19,6 +19,7 @@ add_library(konsolesshmanager_core STATIC
     sshagent/askpass.cpp
     session/sshsession.cpp
     session/sessionfailurelistener.cpp
+    session/hostkeycheck.cpp
     network/icmpecho.cpp
     network/pingtarget.cpp
     network/pingmonitor.cpp
