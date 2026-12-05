@@ -18,6 +18,8 @@ AI agents must **not** run any command that can alter operating-system files. Th
 
 AI agents may run `make test`, `make format`, and `make install`. `make install` installs the app for the current user, outside the project. All other commands keep the rules in [Setup and build](docs/00%20specs/04-setup-and-build.md) and [Installation](docs/00%20specs/16-installation.md).
 
+**After every code change, AI agents must run `make format` and then `make test`.** A code change is finished only when both commands succeed. If either one fails, the agent fixes the cause and runs both commands again. An agent must never report a code change as done, or suggest a commit message for it, before both commands have succeeded.
+
 ## Additional rules
 
 AI agents must **never use GitHub Actions**, including triggering, enabling, configuring, or otherwise interacting with GitHub Actions workflows.
