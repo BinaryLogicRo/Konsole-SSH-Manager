@@ -12,7 +12,11 @@ Guidance for AI coding agents working on **konsole-ssh-manager**.
 
 ## Filesystem safety
 
-AI agents must **not** run any command that can alter operating-system files. They may modify only files within this project and the SSH configuration file managed by the app.
+AI agents must **not** run any command that can alter operating-system files. They may modify only files within this project and the SSH configuration file managed by the app. The one exception is `make install` (see below).
+
+## Make commands
+
+AI agents may run `make test`, `make format`, and `make install`. `make install` installs the app for the current user, outside the project. All other commands keep the rules in [Setup and build](docs/00%20specs/04-setup-and-build.md) and [Installation](docs/00%20specs/16-installation.md).
 
 ## Additional rules
 

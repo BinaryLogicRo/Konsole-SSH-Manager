@@ -56,7 +56,7 @@ Delete these by hand only if you no longer want them (see [SSH config rules](07-
 
 ### AI agents
 
-AI agents must not run `make install`, `make uninstall`, the menu cache tools, or the icon reload signal against the user's real home directory or session: they write outside the project (see `AGENTS.md`). To check the install rules, install into a directory inside the project's ignored build area, e.g. `make install BUILD_DIR=build-installtest PREFIX=$PWD/build-installtest/prefix REFRESH_MENU=0`, then delete it.
+AI agents may run `make install` for the real home directory, including the menu cache refresh and icon reload that it performs (see `AGENTS.md`). They must not run `make uninstall`, or the menu cache tools or the icon reload signal on their own, against the user's real home directory or session: they write outside the project. To check the uninstall rules, install into a directory inside the project's ignored build area, e.g. `make install BUILD_DIR=build-installtest PREFIX=$PWD/build-installtest/prefix REFRESH_MENU=0`, run `make uninstall` with the same options, then delete it.
 
 If the desktop file ID changes, it must change in all of these together: the template's file name and its `Icon=` line, the icon's file name in `data/icons/` and in `src/resources.qrc`, `KSSHM_DESKTOP_ID` in the top-level `CMakeLists.txt`, `DESKTOP_ID` in the `Makefile`, and `setDesktopFileName()` and the themed icon name in `src/main.cpp`.
 

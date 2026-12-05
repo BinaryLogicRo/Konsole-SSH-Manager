@@ -43,12 +43,12 @@
 | `make clean` | Remove build outputs while keeping the build configuration. |
 | `make rebuild` | Delete the build directory and build again. |
 
-### AI agents: build yes, run no
+### AI agents: build and install yes, run no
 
-- AI agents **are allowed** to use `make configure`, `make build`, `make format`, and `make test`.
+- AI agents **are allowed** to use `make configure`, `make build`, `make format`, `make test`, and `make install`.
 - AI agents **are not allowed** to use `make run` or launch the app another way. Running the app and checking it by hand is left to the user.
 - AI agents **are not allowed** to run `make screenshot` unless the user explicitly asks for a new screenshot. Screenshots must only ever show fictional demo hosts, never real SSH configuration.
-- AI agents **are not allowed** to run `make install` or `make uninstall` for the real home directory, because they write outside the project. See [Installation](16-installation.md) for how to check the install rules safely.
+- AI agents **are not allowed** to run `make uninstall` for the real home directory, because it writes outside the project. See [Installation](16-installation.md) for how to check the uninstall rules safely.
 
 ---
 
