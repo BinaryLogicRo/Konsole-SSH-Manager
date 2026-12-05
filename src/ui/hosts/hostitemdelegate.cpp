@@ -43,8 +43,14 @@ void HostItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
     const bool selected = opt.state.testFlag(QStyle::State_Selected);
     const QColor ring = opt.palette.color(group, selected ? QPalette::Highlight : QPalette::Base);
 
-    const qreal diameter = std::max(6.0, icon.height() * 0.45);
-    const QRectF bullet(icon.left(), icon.bottom() + 1 - diameter, diameter, diameter);
+    const qreal diameter = std::max(8.0, icon.height() * 0.625);
+    // The bullet hangs past the icon's bottom-left corner, but stays inside the
+    // row, because the next row's background would cover anything below it.
+    const qreal offset = diameter / 3;
+    const QRectF row(opt.rect);
+    const qreal left = std::max(row.left(), icon.left() - offset);
+    const qreal bottom = std::min(row.bottom() + 1, icon.bottom() + 1 + offset);
+    const QRectF bullet(left, bottom - diameter, diameter, diameter);
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing);
