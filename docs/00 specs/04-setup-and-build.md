@@ -45,7 +45,7 @@
 
 ### AI agents: build and install yes, run no
 
-- AI agents **are allowed** to use `make configure`, `make build`, `make format`, `make test`, and `make install`.
+- AI agents **are allowed** to use `make configure`, `make build`, `make format`, `make test`, and `make install`. They run `make format`, `make test`, and `make install` without asking for approval first (see `AGENTS.md`).
 - AI agents **must** run `make format` and then `make test` after every code change. The change is finished only when both commands succeed.
 - AI agents **are not allowed** to use `make run` or launch the app another way. Running the app and checking it by hand is left to the user.
 - AI agents **are not allowed** to run `make screenshot` unless the user explicitly asks for a new screenshot. Screenshots must only ever show fictional demo hosts, never real SSH configuration.
