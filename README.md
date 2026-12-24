@@ -25,6 +25,20 @@ A KDE Plasma desktop app that manages SSH host profiles and opens them as embedd
 
 Linux only. Konsole and the OpenSSH client must be installed at runtime.
 
+### SSH agent requirement
+
+The app needs OpenSSH's own `ssh-agent` as the desktop session's SSH agent. GNOME's `gcr-ssh-agent` is not supported.
+
+On Debian 13, the `gcr4` package turns `gcr-ssh-agent` on for every desktop session, KDE Plasma included. It is installed when GNOME Keyring or Seahorse is installed, and an upgrade from Debian 12 can bring it in. It then replaces OpenSSH's agent. With it, the SSH agent panel shows every key in `~/.ssh` as loaded even when it isn't, removing a key fails or has no visible effect, and a GNOME window asks for key passphrases when you connect.
+
+To turn it off for your user, run this command, then log out and back in:
+
+```bash
+systemctl --user mask --now gcr-ssh-agent.socket gcr-ssh-agent.service
+```
+
+OpenSSH's agent then becomes the session's agent again. GNOME Keyring's password storage keeps working. To undo the change, run the same command with `unmask` in place of `mask`.
+
 ## Installation
 
 Download the source and enter its directory:
